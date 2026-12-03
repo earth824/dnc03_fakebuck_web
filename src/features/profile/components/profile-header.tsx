@@ -3,11 +3,19 @@ import Image from 'next/image';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { profileName } from '../format';
 import type { Profile } from '../types';
+import { ProfileImageUploadButton } from './profile-image-upload-button';
 
 // The top of a profile page, laid out like Facebook's: a wide cover photo with
 // rounded bottom corners, the profile picture overlapping its lower edge, and
 // the name beside it (below it on narrow screens).
-export function ProfileHeader({ profile }: { profile: Profile }) {
+export function ProfileHeader({
+  profile,
+  // Shows the upload buttons, which only the owner may use.
+  isOwner,
+}: {
+  profile: Profile;
+  isOwner: boolean;
+}) {
   const name = profileName(profile);
 
   return (
@@ -28,14 +36,27 @@ export function ProfileHeader({ profile }: { profile: Profile }) {
           )}
         </div>
         <div className="flex flex-col items-center gap-4 px-4 pb-6 md:flex-row md:items-end md:px-8">
-          <Avatar size="xl" className="-mt-21 md:-mt-8">
-            {profile.profileImageUrl && (
-              <AvatarImage src={profile.profileImageUrl} alt={name} />
+          {/* relative: the camera button sits on the picture's lower right,
+              over it rather than beside it, so the layout (and the skeleton)
+              is the same for owners and visitors. */}
+          <div className="relative -mt-21 md:-mt-8">
+            <Avatar size="xl">
+              {profile.profileImageUrl && (
+                <AvatarImage src={profile.profileImageUrl} alt={name} />
+              )}
+              <AvatarFallback>
+                <UserIcon />
+              </AvatarFallback>
+            </Avatar>
+            {isOwner && (
+              <div className="absolute right-1 bottom-3">
+                <ProfileImageUploadButton
+                  kind="profile"
+                  label="เปลี่ยนรูปโปรไฟล์"
+                />
+              </div>
             )}
-            <AvatarFallback>
-              <UserIcon />
-            </AvatarFallback>
-          </Avatar>
+          </div>
           <h1 className="text-3xl font-bold md:pb-4">{name}</h1>
         </div>
       </div>

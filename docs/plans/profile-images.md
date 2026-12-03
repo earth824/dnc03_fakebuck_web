@@ -105,7 +105,7 @@ z.object({
 
 - [x] **7. API function + schema + `uploadImageAction` + `bodySizeLimit`** ยังไม่มี UI ตรวจด้วย tsc, lint, build
 - [x] **8. shadcn `sonner` + `<Toaster />`**
-- [ ] **9. `isOwner` + ปุ่มกล้องบนรูปโปรไฟล์** ผู้ใช้ทดสอบ end-to-end ในเบราว์เซอร์ avatar ใน header ต้องเปลี่ยนด้วย
+- [x] **9. `isOwner` + ปุ่มกล้องบนรูปโปรไฟล์** ผู้ใช้ทดสอบ end-to-end ในเบราว์เซอร์ avatar ใน header ต้องเปลี่ยนด้วย
 - [ ] **10. ปุ่มรูปหน้าปก** ใช้ component เดิมกับ `kind="cover"`
 - [ ] **11. (ทางเลือก)** ตั้ง `images.remotePatterns` ให้ `res.cloudinary.com` แล้วเอา `unoptimized` ออก หรือใช้ Cloudinary transformation ย่อขนาดรูป
 

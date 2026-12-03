@@ -158,6 +158,8 @@ type XxxActionResult =
 - ถ้าได้ `{ ok: true }` แล้วต้องเปลี่ยนหน้า ให้เรียก `startTransition(() => router.push(…))` (`useRouter` จาก `next/navigation`) `isPending` จะค้างอยู่จนหน้าใหม่ขึ้น
 - ผลลัพธ์ที่ไม่สำเร็จส่งให้ `setServerErrors(form.setError, result)` จาก `lib/form.ts` ซึ่งใส่ error ทีละ field และเก็บ `formError` เป็น root error (`root.server`) RHF จะล้าง root error ให้เองตอน submit ครั้งถัดไป
 - แสดง form error ด้วย `<FormError message={form.formState.errors.root?.server?.message} />` เป็นอันแรกใน `FieldGroup`
+- action ที่ไม่ได้เรียกจากฟอร์ม (เช่น `ProfileImageUploadButton`) ใช้ `useTransition` เหมือนกัน แต่แสดง error ทั้งหมด รวมถึง `CONNECTION_ERROR` ด้วย `toast.error` และตรวจ input ด้วย schema ก่อนเรียก action
+  - ถ้าสำเร็จแล้วต้องให้หน้าแสดงข้อมูลใหม่ ให้เรียก `startTransition(() => router.refresh())` ซึ่งโหลด Server Component ใหม่ทั้งหน้ารวม header ด้วย `isPending` จะค้างจนข้อมูลใหม่ขึ้น
 
 ## Session
 

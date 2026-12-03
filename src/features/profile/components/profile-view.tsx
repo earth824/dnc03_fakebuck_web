@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation';
 import { ApiError } from '@/lib/api';
 import { redirectIfUnauthenticated } from '@/lib/session-redirect';
+import { getCurrentUser } from '@/features/auth/current-user';
 import { getUserProfile } from '../api/profile.api';
 import type { Profile } from '../types';
 import { ProfileHeader } from './profile-header';
@@ -25,11 +26,19 @@ async function loadProfile(userId: string): Promise<Profile> {
 
 // A user's profile page. Loads the profile, so it renders behind Suspense.
 export async function ProfileView({ userId }: { userId: string }) {
-  const profile = await loadProfile(userId);
+  // The header already calls getCurrentUser(); cache() shares that call.
+  const [profile, currentUser] = await Promise.all([
+    loadProfile(userId),
+    getCurrentUser(),
+  ]);
+  // Compared with the id the API returned, not the one in the URL: the API
+  // accepts a UUID in either case, so the URL may differ in case.
+  const isOwner = currentUser.id === profile.id;
 
   return (
     <>
-      <ProfileHeader profile={profile} />
+      {/* Only the flag: currentUser holds the email. */}
+      <ProfileHeader profile={profile} isOwner={isOwner} />
       {/* Left: intro. Right: kept empty for posts, as on Facebook. */}
       <div className="mx-auto grid max-w-5xl gap-4 p-4 md:grid-cols-5">
         <div className="md:col-span-2">
