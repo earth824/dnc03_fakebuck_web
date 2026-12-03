@@ -1,6 +1,6 @@
 # Plan: อัปโหลดรูปโปรไฟล์และรูปหน้าปก (ฝั่ง Web)
 
-> **สถานะ:** ออกแบบแล้ว ยังไม่ได้ implement
+> **สถานะ:** ใช้งานได้แล้ว (ข้ามขั้นที่ 11)
 >
 > ส่วนของ API อยู่ใน repo api ที่ `docs/plans/profile-images.md` (endpoint `PUT /users/me/profile-image` และ `PUT /users/me/cover-image`)
 
@@ -12,12 +12,12 @@
 
 ## การตัดสินใจ
 
-| เรื่อง | เลือก |
-|---|---|
-| เส้นทางไฟล์ | Client Component → Server Action (`FormData`) → `features/profile/api` → NestJS → Cloudinary (BFF เดิม) |
-| UX | **อัปโหลดทันที** หลังเลือกไฟล์ แสดง spinner ระหว่างรอ สำเร็จแล้ว `router.refresh()` (dialog preview ทำทีหลังได้) |
-| แสดง error | toast ของ shadcn `sonner` เพราะไม่ใช่ฟอร์ม และปุ่มวางทับรูปจึงไม่มีที่วาง `Alert` |
-| ใครเห็นปุ่ม | เฉพาะเจ้าของโปรไฟล์ (`isOwner`) |
+| เรื่อง       | เลือก                                                                                                   |
+| ---------- | ------------------------------------------------------------------------------------------------------ |
+| เส้นทางไฟล์  | Client Component → Server Action (`FormData`) → `features/profile/api` → NestJS → Cloudinary (BFF เดิม) |
+| UX         | **อัปโหลดทันที** หลังเลือกไฟล์ แสดง spinner ระหว่างรอ สำเร็จแล้ว `router.refresh()` (dialog preview ทำทีหลังได้)   |
+| แสดง error | toast ของ shadcn `sonner` เพราะไม่ใช่ฟอร์ม และปุ่มวางทับรูปจึงไม่มีที่วาง `Alert`                                  |
+| ใครเห็นปุ่ม   | เฉพาะเจ้าของโปรไฟล์ (`isOwner`)                                                                          |
 
 ข้อจำกัดไฟล์ตาม API: `image/jpeg`, `image/png`, `image/webp` ไม่เกิน 5 MB
 
@@ -49,13 +49,13 @@ z.object({
 - คืน `{ ok: true } | { ok: false; fieldErrors: { image?: string }; formError?: string }`
 - map error:
 
-| `error.code` | ผลลัพธ์ |
-|---|---|
-| `VALIDATION_ERROR` | `toFieldErrors(error, ['image'])` |
-| `PAYLOAD_TOO_LARGE` | `image`: ไฟล์ใหญ่เกิน 5 MB |
-| `IMAGE_UPLOAD_FAILED` | `formError`: อัปโหลดรูปไม่สำเร็จ กรุณาลองใหม่ |
-| `UNAUTHENTICATED` | `formError`: เซสชันหมดอายุ กรุณาเข้าสู่ระบบใหม่ |
-| อื่นๆ | `formError` ทั่วไป |
+| `error.code`          | ผลลัพธ์                                    |
+| --------------------- | ---------------------------------------- |
+| `VALIDATION_ERROR`    | `toFieldErrors(error, ['image'])`        |
+| `PAYLOAD_TOO_LARGE`   | `image`: ไฟล์ใหญ่เกิน 5 MB                  |
+| `IMAGE_UPLOAD_FAILED` | `formError`: อัปโหลดรูปไม่สำเร็จ กรุณาลองใหม่  |
+| `UNAUTHENTICATED`     | `formError`: เซสชันหมดอายุ กรุณาเข้าสู่ระบบใหม่ |
+| อื่นๆ                   | `formError` ทั่วไป                         |
 
 - log แค่ `status` และ `code` ไม่ log ไฟล์หรือ error object
 - ไม่เรียก `redirect()` ใน action
@@ -107,7 +107,10 @@ z.object({
 - [x] **8. shadcn `sonner` + `<Toaster />`**
 - [x] **9. `isOwner` + ปุ่มกล้องบนรูปโปรไฟล์** ผู้ใช้ทดสอบ end-to-end ในเบราว์เซอร์ avatar ใน header ต้องเปลี่ยนด้วย
 - [x] **10. ปุ่มรูปหน้าปก** ใช้ component เดิมกับ `kind="cover"`
-- [ ] **11. (ทางเลือก)** ตั้ง `images.remotePatterns` ให้ `res.cloudinary.com` แล้วเอา `unoptimized` ออก หรือใช้ Cloudinary transformation ย่อขนาดรูป
+- [ ] ~~**11. (ทางเลือก)** ตั้ง `images.remotePatterns` ให้ `res.cloudinary.com` แล้วเอา `unoptimized` ออก หรือใช้ Cloudinary transformation ย่อขนาดรูป~~ **ข้าม**
+  - ตอนนี้ทุกที่โหลดไฟล์ต้นฉบับ (ไม่เกิน 5 MB) ใช้งานได้ปกติ แค่ไม่ประหยัด ยังไม่คุ้มสำหรับจำนวนผู้ใช้ตอนนี้
+  - ถ้ากลับมาทำ: `remotePatterns` ต้องจำกัด path ถึง `/<cloud-name>/image/upload/**` ส่วน `priority` ของรูปหน้าปกเปลี่ยนเป็น `preload` เพราะ deprecated ใน Next 16
+  - `remotePatterns` ช่วยแค่รูปหน้าปก `AvatarImage` (Radix) โหลด `src` เองแล้วค่อย render `<img>` จึงห่อ `<Image />` ไม่ได้ เพราะจะโหลดสองไฟล์ ให้ใช้ `getImageProps()` แล้วส่งแค่ `props.src` ให้ `AvatarImage` แทน
 
 (เลขขั้นต่อจากฝั่ง API ซึ่งเป็นขั้น 1–6)
 
