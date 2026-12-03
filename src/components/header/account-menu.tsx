@@ -4,7 +4,7 @@ import { LogOutIcon, UserIcon, type LucideIcon } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useTransition } from 'react';
-import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -19,6 +19,11 @@ import {
   TooltipTrigger,
 } from '@/components/ui/tooltip';
 import { logoutAction } from '@/features/auth/actions/logout.action';
+import type { User } from '@/features/auth/types';
+import { profileName } from '@/features/profile/format';
+
+// Only what the menu shows: this goes to the browser, so no email.
+export type AccountMenuUser = Pick<User, 'displayName' | 'profileImageUrl'>;
 
 // The gray circle each menu item's icon sits in.
 function ItemIcon({ icon: Icon }: { icon: LucideIcon }) {
@@ -29,9 +34,29 @@ function ItemIcon({ icon: Icon }: { icon: LucideIcon }) {
   );
 }
 
+// alt is empty: the button's label or the name beside it says who it is.
+function UserAvatar({ user }: { user?: AccountMenuUser }) {
+  return (
+    <Avatar size="lg">
+      {user?.profileImageUrl && (
+        <AvatarImage src={user.profileImageUrl} alt="" />
+      )}
+      <AvatarFallback>
+        <UserIcon />
+      </AvatarFallback>
+    </Avatar>
+  );
+}
+
+// Stands in for the account button while the user loads: same size and look,
+// so the header doesn't shift when the real one arrives.
+export function AccountMenuFallback() {
+  return <UserAvatar />;
+}
+
 // The account button on the right of the header and its menu, styled like
 // Facebook's. Holds only items whose features exist.
-export function AccountMenu() {
+export function AccountMenu({ user }: { user: AccountMenuUser }) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
 
@@ -57,12 +82,7 @@ export function AccountMenu() {
         <TooltipTrigger asChild>
           <DropdownMenuTrigger asChild>
             <Button variant="ghost" size="icon-round" aria-label="บัญชีของคุณ">
-              {/* No profile picture yet: the header doesn't load the user. */}
-              <Avatar size="lg">
-                <AvatarFallback>
-                  <UserIcon />
-                </AvatarFallback>
-              </Avatar>
+              <UserAvatar user={user} />
             </Button>
           </DropdownMenuTrigger>
         </TooltipTrigger>
@@ -74,13 +94,8 @@ export function AccountMenu() {
           <DropdownMenuGroup>
             <DropdownMenuItem size="lg" asChild>
               <Link href="/profile">
-                {/* Name and picture come once the header loads the user. */}
-                <Avatar size="lg">
-                  <AvatarFallback>
-                    <UserIcon />
-                  </AvatarFallback>
-                </Avatar>
-                โปรไฟล์ของคุณ
+                <UserAvatar user={user} />
+                {profileName(user)}
               </Link>
             </DropdownMenuItem>
           </DropdownMenuGroup>

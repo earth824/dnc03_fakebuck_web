@@ -1,6 +1,7 @@
 import 'server-only';
 
 import axios, { isAxiosError } from 'axios';
+import { getAccessToken } from './session';
 
 // Only the Next.js server talks to the API (BFF): a Client Component that
 // imports this module fails the build instead of leaking API_URL.
@@ -14,6 +15,19 @@ export const api = axios.create({
   baseURL,
   timeout: 10_000,
   headers: { 'Content-Type': 'application/json' },
+});
+
+// Every request carries the signed-in user's token, so features/*/api never
+// handle it. Reads the request's cookies, so the API can only be called while
+// handling a request (not inside 'use cache').
+api.interceptors.request.use(async (config) => {
+  const token = await getAccessToken();
+
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+
+  return config;
 });
 
 // Response envelopes of the NestJS API.

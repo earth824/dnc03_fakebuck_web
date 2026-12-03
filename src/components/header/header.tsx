@@ -1,8 +1,27 @@
 import Link from 'next/link';
+import { Suspense } from 'react';
 import { Logo } from '@/components/logo';
 import { TooltipProvider } from '@/components/ui/tooltip';
-import { AccountMenu } from './account-menu';
+import { getCurrentUser } from '@/features/auth/current-user';
+import { AccountMenu, AccountMenuFallback } from './account-menu';
 import { HeaderNav } from './header-nav';
+
+// Reads the session, so it sits behind Suspense: the rest of the header stays
+// in the static shell and shows at once.
+async function CurrentAccountMenu() {
+  const user = await getCurrentUser();
+
+  // Pick the fields here: the whole user (email included) must not reach the
+  // Client Component.
+  return (
+    <AccountMenu
+      user={{
+        displayName: user.displayName,
+        profileImageUrl: user.profileImageUrl,
+      }}
+    />
+  );
+}
 
 // The top bar of every signed-in page, laid out like Facebook's: logo on the
 // left, tabs in the middle, account menu on the right. It shows only what
@@ -18,7 +37,9 @@ export function Header() {
         </div>
         <HeaderNav />
         <div className="flex items-center justify-end">
-          <AccountMenu />
+          <Suspense fallback={<AccountMenuFallback />}>
+            <CurrentAccountMenu />
+          </Suspense>
         </div>
       </header>
     </TooltipProvider>

@@ -40,3 +40,11 @@ export async function loginUser({
 
   return res.data.data;
 }
+
+// The signed-in user, from the token lib/api attaches. Throws ApiError on
+// failure; UNAUTHENTICATED when there is no token or it is no longer valid.
+export async function getMe(): Promise<User> {
+  const res = await api.get<ApiSuccess<User>>('/auth/me');
+
+  return res.data.data;
+}

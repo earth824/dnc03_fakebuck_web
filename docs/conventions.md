@@ -35,6 +35,8 @@ src/
 │   ├── (main)/               # หน้าของคนที่ login แล้ว ใช้ header ร่วมกัน
 │   │   ├── layout.tsx
 │   │   └── page.tsx          # หน้า home
+│   ├── api/                  # Route Handler ทุกตัวอยู่ใต้ /api
+│   │   └── session/expired/route.ts
 │   ├── layout.tsx
 │   └── globals.css           # theme (สี Facebook) และ CSS variables
 ├── components/
@@ -48,10 +50,12 @@ src/
 │       ├── api/              # เรียก NestJS API     <feature>.api.ts
 │       ├── components/       # UI ของ feature       <name>.tsx
 │       ├── schemas/          # zod schema          <name>.schema.ts
-│       └── types.ts          # type ของ feature
+│       ├── types.ts          # type ของ feature
+│       └── current-user.ts   # (auth) getCurrentUser สำหรับ Server Component
 └── lib/
-    ├── api.ts                # axios instance, ApiError, toFieldErrors (server)
-    ├── session.ts            # cookie เก็บ access token (server)
+    ├── api.ts                # axios instance แนบ token ให้เอง, ApiError, toFieldErrors (server)
+    ├── session.ts            # cookie เก็บ access token: set/get/clear (server)
+    ├── session-redirect.ts   # redirectIfUnauthenticated (server)
     ├── form.ts               # setServerErrors, CONNECTION_ERROR (client)
     └── utils.ts              # cn
 ```
@@ -92,6 +96,8 @@ Client Component  →  Server Action  →  features/<f>/api  →  lib/api (axios
 - `lib/api.ts` และไฟล์ใน `features/<f>/api/` ต้องขึ้นต้นด้วย `import 'server-only'` ถ้า Client Component import เข้าไป build จะพังทันที แทนที่จะส่ง `API_URL` ไปถึง browser
 - ไม่มี service layer ใน web เพราะ business logic อยู่ใน NestJS ชั้น api ทำแค่ยิง request แล้วแกะผลลัพธ์
 - ฟังก์ชันในชั้น api ต้องแกะซอง `{ data }` ของ API ก่อนคืนค่า
+- ไม่ต้องส่ง token เอง request interceptor ใน `lib/api.ts` อ่าน cookie ด้วย `getAccessToken()` แล้วแนบ `Authorization: Bearer …` ให้ทุก request ถ้ายังไม่ login ก็ส่งไปโดยไม่มี header
+  - เพราะต้องอ่าน cookie ของ request จึงเรียก api ได้เฉพาะระหว่างจัดการ request (Server Component, Server Action, Route Handler) ห้ามเรียกใน `'use cache'`
 - ส่ง body โดยเลือก field เอง ห้ามส่ง object จากฟอร์มไปทั้งก้อน เช่น อย่าให้ `confirmPassword` หลุดไป
 - web ประกาศ type ของตัวเองใน `features/<f>/types.ts` ห้าม import type จาก repo `api` วันที่ส่งมาทาง JSON ใช้ type `string`
 
@@ -144,11 +150,22 @@ type XxxActionResult =
   - ตั้งด้วย `maxAge` ห้ามใช้ `expires` เพราะ `expires` อิงนาฬิกาเครื่องผู้ใช้ซึ่งอาจคลาด
   - ให้หมดก่อน token 30 วินาที (`EXPIRY_BUFFER_SECONDS`) และห้ามให้อยู่นานกว่า token
 - web ไม่ได้ตรวจลายเซ็นของ token แค่อ่าน `exp` เพื่อตั้งอายุ cookie คนที่ตรวจจริงคือ API
+- อ่าน token ด้วย `getAccessToken()` ใน `lib/session.ts` ซึ่งคืน `undefined` ถ้ายังไม่ login โค้ดใน feature ไม่ต้องเรียกเอง เพราะ `lib/api.ts` แนบให้แล้ว
 - `src/proxy.ts` กันหน้า: ทุกหน้าต้อง login ยกเว้นที่อยู่ใน `PUBLIC_ROUTES` (`/login`, `/register`) ถ้ายังไม่ login จะถูกส่งไป `/login` ถ้า login แล้วเข้าหน้าสาธารณะจะถูกส่งไป `/`
   - หน้าใหม่ที่ต้อง login ไม่ต้องทำอะไรเพิ่ม หน้าใหม่ที่ไม่ต้อง login ต้องเพิ่มเข้า `PUBLIC_ROUTES`
   - proxy เช็กแค่ว่ามี cookie ห้ามตรวจ token หรือเรียก API ใน proxy เพราะทำงานทุก request รวมถึงตอน prefetch การตรวจจริงอยู่ที่ API
   - proxy ปล่อย Server Action (มี header `next-action`) ผ่านเสมอ action ที่ต้อง login ต้องจัดการเองเมื่อ API ตอบ 401
   - ชื่อ cookie อยู่ใน `lib/session-cookie.ts` ให้ proxy import ได้โดยไม่ดึง `next/headers` และ `server-only` จาก `lib/session.ts` มาด้วย
+- เมื่อ API ตอบ `UNAUTHENTICATED` ระหว่าง render ให้ไป `/api/session/expired` ซึ่งลบ cookie แล้วส่งไป `/login` ห้าม `redirect('/login')` ตรง ๆ เพราะ Server Component ลบ cookie ไม่ได้ cookie ที่ยังอยู่จะทำให้ proxy ส่งกลับไป `/` วนไม่จบ
+  - ใช้ `redirectIfUnauthenticated(error)` จาก `lib/session-redirect.ts` ใน `catch` แล้ว `throw error` ต่อ ฟังก์ชันจะ redirect เฉพาะ `UNAUTHENTICATED` ที่เหลือปล่อยผ่าน
+  - เช็กที่ `code` ไม่ใช่ status `401` เพราะ `INVALID_CREDENTIALS` ก็เป็น 401 แต่แปลว่ารหัสผ่านผิด
+  - ใช้กับ Server Component เท่านั้น Server Action ที่เรียกจากฟอร์มห้าม redirect (ดูหัวข้อ Error)
+- Server Component ที่ต้องใช้ผู้ใช้ที่ login อยู่ให้เรียก `getCurrentUser()` จาก `features/auth/current-user.ts` ห้ามเรียก `getMe()` ตรง ๆ
+  - ห่อด้วย React `cache()` ทุกจุดที่เรียกใน request เดียวกันจึงยิง `/auth/me` แค่ครั้งเดียว request ใหม่ก็ยิงใหม่
+  - จัดการ `UNAUTHENTICATED` ให้แล้วด้วย `redirectIfUnauthenticated()` error อื่น throw ต่อ
+  - ผลลัพธ์มี `email` ส่งให้ Client Component เฉพาะ field ที่ใช้แสดง เช่น `CurrentAccountMenu` ใน header เลือก field ก่อนส่งให้ `AccountMenu`
+  - component ที่เรียกต้องอยู่ใน `<Suspense>` เพราะ `cacheComponents` ห้ามอ่าน cookie นอก Suspense ส่วนอื่นของหน้าจะได้อยู่ใน static shell และแสดงทันที fallback ควรมีขนาดเท่าของจริงเพื่อไม่ให้หน้ากระตุก เช่น `AccountMenuFallback`
+  - ถ้า redirect เกิดใน Suspense หลังส่ง shell ไปแล้ว Next จะส่งคำสั่ง redirect มาทาง stream แทน status 307 ผู้ใช้จึงอาจเห็น shell แวบหนึ่งก่อนเปลี่ยนหน้า
 - logout คือ `logoutAction()` ที่เรียก `clearAccessToken()` ลบ cookie อย่างเดียว เพราะ API ไม่มีที่ให้ยกเลิก token ตัว token จึงยังใช้ได้จนหมดอายุ จากนั้น client ไป `/login` ด้วย `startTransition(() => router.push('/login'))`
 
 ## Server Actions

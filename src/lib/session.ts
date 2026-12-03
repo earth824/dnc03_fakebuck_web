@@ -29,6 +29,13 @@ export async function setAccessToken(token: string): Promise<void> {
   });
 }
 
+// The token to send to the API, or undefined when signed out. Not verified
+// here: the API checks it on every request.
+export async function getAccessToken(): Promise<string | undefined> {
+  const cookieStore = await cookies();
+  return cookieStore.get(ACCESS_TOKEN_COOKIE)?.value;
+}
+
 // Logs the browser out. The token itself stays valid until it expires: the
 // API has no way to revoke it.
 export async function clearAccessToken(): Promise<void> {
