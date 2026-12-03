@@ -1,8 +1,10 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
+import { ProfileFriendsCardSkeleton } from '@/features/friend/components/profile-friends-card';
 
 // Shown while ProfileView loads. Mirrors its layout (cover, overlapping
-// picture, name, intro card) so nothing jumps when the profile arrives.
+// picture, name, intro and friends cards) so nothing jumps when the profile
+// arrives.
 export function ProfileSkeleton() {
   return (
     <>
@@ -16,7 +18,7 @@ export function ProfileSkeleton() {
         </div>
       </section>
       <div className="mx-auto grid max-w-5xl gap-4 p-4 md:grid-cols-5">
-        <div className="md:col-span-2">
+        <div className="flex flex-col gap-4 md:col-span-2">
           <Card>
             <CardHeader>
               <CardTitle>แนะนำตัว</CardTitle>
@@ -25,6 +27,7 @@ export function ProfileSkeleton() {
               <Skeleton className="h-5 w-40" />
             </CardContent>
           </Card>
+          <ProfileFriendsCardSkeleton />
         </div>
       </div>
     </>
