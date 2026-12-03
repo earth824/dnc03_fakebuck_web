@@ -1,6 +1,11 @@
 import { UserIcon } from 'lucide-react';
 import Image from 'next/image';
+import { Suspense } from 'react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import {
+  FriendshipActions,
+  FriendshipActionsSkeleton,
+} from '@/features/friend/components/friendship-actions';
 import { profileName } from '../format';
 import type { Profile } from '../types';
 import { ProfileImageUploadButton } from './profile-image-upload-button';
@@ -10,7 +15,8 @@ import { ProfileImageUploadButton } from './profile-image-upload-button';
 // the name beside it (below it on narrow screens).
 export function ProfileHeader({
   profile,
-  // Shows the upload buttons, which only the owner may use.
+  // Shows the upload buttons, which only the owner may use; others get the
+  // friendship buttons instead.
   isOwner,
 }: {
   profile: Profile;
@@ -67,6 +73,17 @@ export function ProfileHeader({
             )}
           </div>
           <h1 className="text-3xl font-bold md:pb-4">{name}</h1>
+          {!isOwner && (
+            <div className="md:ml-auto md:pb-4">
+              {/* Its own Suspense: isOwner is known only once the profile and
+                  the current user have loaded, so loading the status with
+                  them would make the whole page wait one more round trip. */}
+              <Suspense fallback={<FriendshipActionsSkeleton />}>
+                {/* profile.id, not the URL's: the API returns it lowercase. */}
+                <FriendshipActions userId={profile.id} name={name} />
+              </Suspense>
+            </div>
+          )}
         </div>
       </div>
     </section>

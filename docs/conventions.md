@@ -162,6 +162,7 @@ type XxxActionResult =
 - แสดง form error ด้วย `<FormError message={form.formState.errors.root?.server?.message} />` เป็นอันแรกใน `FieldGroup`
 - action ที่ไม่ได้เรียกจากฟอร์ม (เช่น `ProfileImageUploadButton`) ใช้ `useTransition` เหมือนกัน แต่แสดง error ทั้งหมด รวมถึง `CONNECTION_ERROR` ด้วย `toast.error` และตรวจ input ด้วย schema ก่อนเรียก action
   - ถ้าสำเร็จแล้วต้องให้หน้าแสดงข้อมูลใหม่ ให้เรียก `startTransition(() => router.refresh())` ซึ่งโหลด Server Component ใหม่ทั้งหน้ารวม header ด้วย `isPending` จะค้างจนข้อมูลใหม่ขึ้น
+  - ปุ่มที่แสดงตามสถานะจาก server (เช่น `FriendshipButtons`) ให้ refresh หลังได้ผลจาก action ทั้งสำเร็จและล้มเหลว เพราะ 404/409 แปลว่าสถานะเปลี่ยนไปแล้ว (เช่นอีกฝ่ายยกเลิกก่อน) หน้าจะได้แสดงปุ่มที่ถูกต้อง ส่วน `catch` (เชื่อมต่อไม่ได้) ไม่ต้อง refresh
 
 ## Session
 
@@ -246,6 +247,7 @@ type XxxActionResult =
 - icon ใน Button ใส่ `data-icon="inline-start"` หรือ `"inline-end"` และไม่ต้องใส่ class ขนาด
 - ข้อความแจ้งเตือนใช้ `Alert` ห้ามสร้าง `div` จัดสไตล์เอง
 - error ของ action ที่ไม่ได้มาจากฟอร์ม และไม่มีที่ให้วาง `Alert` (เช่น ปุ่มที่วางทับรูป) ใช้ toast: `toast.error(message)` จาก `sonner` ส่วน `<Toaster />` (`components/ui/sonner.tsx`) วางไว้ใน root layout ที่เดียวแล้ว ห้ามวางซ้ำ ฟอร์มยังใช้ `FieldError` กับ `FormError` เหมือนเดิม
+- การยืนยันก่อนทำสิ่งที่ย้อนกลับไม่ได้ใช้ `AlertDialog` ถ้าเปิดจาก `DropdownMenuItem` ให้เก็บ `open` เป็น state ของ component แล้ววาง `AlertDialog` ไว้นอก `DropdownMenu` (`onSelect={() => setOpen(true)}`) ถ้าวางไว้ใน `DropdownMenuContent` dialog จะหายไปพร้อมเมนู (ดู `FriendshipButtons`)
 - Button ไม่มี prop `isLoading` ให้ประกอบเองจาก `Spinner` + `disabled`
 
 ## ภาษาและ comment
