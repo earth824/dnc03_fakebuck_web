@@ -103,7 +103,7 @@ z.object({
 
 เริ่มหลังฝั่ง API เสร็จ ทำทีละขั้น: ทำเฉพาะขั้นนั้น → ตรวจ → ผู้ใช้ทดสอบ → commit → push เมื่อสั่ง
 
-- [ ] **7. API function + schema + `uploadImageAction` + `bodySizeLimit`** ยังไม่มี UI ตรวจด้วย tsc, lint, build
+- [x] **7. API function + schema + `uploadImageAction` + `bodySizeLimit`** ยังไม่มี UI ตรวจด้วย tsc, lint, build
 - [ ] **8. shadcn `sonner` + `<Toaster />`**
 - [ ] **9. `isOwner` + ปุ่มกล้องบนรูปโปรไฟล์** ผู้ใช้ทดสอบ end-to-end ในเบราว์เซอร์ avatar ใน header ต้องเปลี่ยนด้วย
 - [ ] **10. ปุ่มรูปหน้าปก** ใช้ component เดิมกับ `kind="cover"`

@@ -102,6 +102,9 @@ Client Component  →  Server Action  →  features/<f>/api  →  lib/api (axios
   - เพราะต้องอ่าน cookie ของ request จึงเรียก api ได้เฉพาะระหว่างจัดการ request (Server Component, Server Action, Route Handler) ห้ามเรียกใน `'use cache'`
 - ค่าจาก URL ที่ใส่ใน path ของ API ต้องผ่าน `encodeURIComponent` เช่น `/users/${encodeURIComponent(userId)}` ไม่อย่างนั้นค่าอย่าง `../auth/me` จะพาไปเรียก endpoint อื่น
 - ส่ง body โดยเลือก field เอง ห้ามส่ง object จากฟอร์มไปทั้งก้อน เช่น อย่าให้ `confirmPassword` หลุดไป
+- ส่งไฟล์ด้วย `FormData` และ override header เฉพาะ request นั้นเป็น `'Content-Type': 'multipart/form-data'` (ดู `uploadImage` ใน `features/profile/api/profile.api.ts`)
+  - ต้อง override เพราะ default ของ `lib/api.ts` เป็น JSON ซึ่งทำให้ axios แปลง `FormData` เป็น JSON และไฟล์ไม่ถูกส่งไป ส่วน boundary ไม่ต้องใส่เอง axios ใส่ให้
+  - ตั้ง `timeout` ยาวกว่า default 10 วินาที เมื่อ API ต้องส่งไฟล์ต่อไปบริการอื่น เช่น อัปโหลดรูปใช้ 30 วินาที
 - web ประกาศ type ของตัวเองใน `features/<f>/types.ts` ห้าม import type จาก repo `api` วันที่ส่งมาทาง JSON ใช้ type `string`
 
 ## Error
@@ -143,6 +146,7 @@ type XxxActionResult =
 ```
 
 - แปลง `error.code` เป็นข้อความภาษาไทยที่ field ที่เกี่ยวข้อง เช่น `EMAIL_ALREADY_EXISTS` → `email` ส่วน `VALIDATION_ERROR` ใช้ `toFieldErrors(error, ['email', 'password'])` จาก `lib/api.ts` ที่แปลงตาม `details[].field`
+  - ข้อยกเว้น: field ไฟล์ ข้อความจาก API เป็นภาษาอังกฤษ และเกิดได้แม้ schema ฝั่ง web ผ่านแล้ว เพราะ browser ดูชนิดไฟล์จากนามสกุล แต่ API ตรวจจากเนื้อไฟล์ ให้ action คืนข้อความไทยของตัวเองแทน (ดู `uploadImageAction`)
 - error ที่บอกใบ้ว่าอีเมลไหนมีบัญชี เช่น `INVALID_CREDENTIALS` ให้คืนเป็น `formError` ไม่ผูกกับ field
 - error ที่ไม่ใช่ของ field ใดให้คืนเป็น `formError` ข้อความกลาง ๆ
 - log แค่ `status` กับ `code` ห้าม log ทั้ง error object หรือ input
@@ -168,6 +172,7 @@ type XxxActionResult =
   - หน้าใหม่ที่ต้อง login ไม่ต้องทำอะไรเพิ่ม หน้าใหม่ที่ไม่ต้อง login ต้องเพิ่มเข้า `PUBLIC_ROUTES`
   - proxy เช็กแค่ว่ามี cookie ห้ามตรวจ token หรือเรียก API ใน proxy เพราะทำงานทุก request รวมถึงตอน prefetch การตรวจจริงอยู่ที่ API
   - proxy ปล่อย Server Action (มี header `next-action`) ผ่านเสมอ action ที่ต้อง login ต้องจัดการเองเมื่อ API ตอบ 401
+  - action ที่ได้ `UNAUTHENTICATED` ให้เรียก `clearAccessToken()` แล้วคืน `formError` ห้าม redirect การลบ cookie ใน action ทำให้ Next render หน้าปัจจุบันใหม่ใน response เดียวกัน ซึ่งไม่เจอ session แล้วส่งไป `/login` ตาม flow ของ Server Component (ดู `uploadImageAction`)
   - ชื่อ cookie อยู่ใน `lib/session-cookie.ts` ให้ proxy import ได้โดยไม่ดึง `next/headers` และ `server-only` จาก `lib/session.ts` มาด้วย
 - เมื่อ API ตอบ `UNAUTHENTICATED` ระหว่าง render ให้ไป `/api/session/expired` ซึ่งลบ cookie แล้วส่งไป `/login` ห้าม `redirect('/login')` ตรง ๆ เพราะ Server Component ลบ cookie ไม่ได้ cookie ที่ยังอยู่จะทำให้ proxy ส่งกลับไป `/` วนไม่จบ
   - ใช้ `redirectIfUnauthenticated(error)` จาก `lib/session-redirect.ts` ใน `catch` แล้ว `throw error` ต่อ ฟังก์ชันจะ redirect เฉพาะ `UNAUTHENTICATED` ที่เหลือปล่อยผ่าน
@@ -186,6 +191,8 @@ type XxxActionResult =
 - ไฟล์ขึ้นต้นด้วย `'use server'`
 - รับ `input: unknown` เพราะ Server Action เป็น endpoint สาธารณะที่ใครก็เรียกได้โดยไม่ผ่านฟอร์ม
 - validate ซ้ำด้วย schema เดียวกับฟอร์ม (`safeParse` + `z.flattenError`) แล้วคืน `fieldErrors`
+- action ที่รับไฟล์รับ `FormData` เช็ก `input instanceof FormData` ก่อน แล้วดึงค่าด้วย `input.get(...)` มา parse
+- body ของ Server Action จำกัดที่ `experimental.serverActions.bodySizeLimit` ใน `next.config.ts` ตั้งไว้ `'6mb'` (default 1 MB) เผื่อรูป 5 MB บวก overhead ของ multipart ถ้า API รับไฟล์ใหญ่ขึ้นต้องขยายค่านี้ด้วย
 
 ## Form
 
