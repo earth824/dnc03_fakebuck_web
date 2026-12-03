@@ -36,6 +36,7 @@ src/
 │   ├── (main)/               # หน้าของคนที่ login แล้ว ใช้ header ร่วมกัน
 │   │   ├── layout.tsx
 │   │   ├── page.tsx          # หน้า home
+│   │   ├── friends/          # layout มีเมนูซ้าย + คำขอเป็นเพื่อน, sent/, list/
 │   │   └── profile/[userId]/ # หน้าโปรไฟล์ของใครก็ได้ + not-found.tsx
 │   ├── api/                  # Route Handler ทุกตัวอยู่ใต้ /api
 │   │   └── session/expired/route.ts

@@ -30,6 +30,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Spinner } from '@/components/ui/spinner';
 import { CONNECTION_ERROR } from '@/lib/form';
+import { cn } from '@/lib/utils';
 import { acceptFriendRequestAction } from '../actions/accept-friend-request.action';
 import { cancelFriendRequestAction } from '../actions/cancel-friend-request.action';
 import type { FriendActionResult } from '../actions/friend-action-result';
@@ -60,11 +61,15 @@ export function FriendshipButtons({
   // The other user's name, for the unfriend dialog.
   name,
   status,
+  // Full-width buttons, one per row, for the narrow cards in /friends.
+  stacked = false,
 }: {
   userId: string;
   name: string;
   status: FriendshipStatus;
+  stacked?: boolean;
 }) {
+  const buttonClassName = cn(stacked && 'w-full');
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   // Which button shows the spinner; only read while isPending.
@@ -108,7 +113,12 @@ export function FriendshipButtons({
 
   if (status === 'NONE') {
     return (
-      <Button size="lg" disabled={isPending} onClick={() => run('send')}>
+      <Button
+        size="lg"
+        className={buttonClassName}
+        disabled={isPending}
+        onClick={() => run('send')}
+      >
         {icon('send', UserPlusIcon)}
         เพิ่มเพื่อน
       </Button>
@@ -120,6 +130,7 @@ export function FriendshipButtons({
       <Button
         variant="secondary"
         size="lg"
+        className={buttonClassName}
         disabled={isPending}
         onClick={() => run('cancel')}
       >
@@ -131,14 +142,20 @@ export function FriendshipButtons({
 
   if (status === 'INCOMING_REQUEST') {
     return (
-      <div className="flex gap-2">
-        <Button size="lg" disabled={isPending} onClick={() => run('accept')}>
+      <div className={cn('flex gap-2', stacked && 'flex-col')}>
+        <Button
+          size="lg"
+          className={buttonClassName}
+          disabled={isPending}
+          onClick={() => run('accept')}
+        >
           {icon('accept')}
           ยืนยัน
         </Button>
         <Button
           variant="secondary"
           size="lg"
+          className={buttonClassName}
           disabled={isPending}
           onClick={() => run('reject')}
         >
@@ -153,7 +170,12 @@ export function FriendshipButtons({
     <>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="secondary" size="lg" disabled={isPending}>
+          <Button
+            variant="secondary"
+            size="lg"
+            className={buttonClassName}
+            disabled={isPending}
+          >
             {icon('unfriend', UserCheckIcon)}
             เพื่อน
           </Button>

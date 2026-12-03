@@ -1,6 +1,6 @@
 'use client';
 
-import { HouseIcon, type LucideIcon } from 'lucide-react';
+import { HouseIcon, UsersIcon, type LucideIcon } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
@@ -18,7 +18,11 @@ interface NavItem {
 
 // Only pages that exist; add a tab when its page is built (Facebook also has
 // video, Marketplace, groups and gaming).
-const NAV_ITEMS: NavItem[] = [{ href: '/', label: 'หน้าหลัก', icon: HouseIcon }];
+const NAV_ITEMS: NavItem[] = [
+  { href: '/', label: 'หน้าหลัก', icon: HouseIcon },
+  // Also active on /friends/sent and /friends/list (see isActive).
+  { href: '/friends', label: 'เพื่อน', icon: UsersIcon },
+];
 
 function isActive(pathname: string | null, href: string): boolean {
   if (pathname === null) {
