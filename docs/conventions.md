@@ -145,6 +145,8 @@ type XxxActionResult =
     };
 ```
 
+- action ที่ไม่มี field ให้ผู้ใช้กรอก (เช่น ปุ่มเพื่อน) คืน `{ ok: true } | { ok: false; formError: string }` ไม่มี `fieldErrors` input ที่ไม่ผ่าน schema ก็คืนเป็น `formError`
+- action หลายตัวที่แปลง error ชุดเดียวกัน ให้รวม type ผลลัพธ์และฟังก์ชันแปลง error ไว้ในไฟล์เดียวใน `actions/` ที่ขึ้นต้นด้วย `import 'server-only'` ห้ามใส่ `'use server'` เพราะทุก export ของไฟล์ `'use server'` กลายเป็น action ที่ใครก็เรียกได้ (ดู `features/friend/actions/friend-action-result.ts`)
 - แปลง `error.code` เป็นข้อความภาษาไทยที่ field ที่เกี่ยวข้อง เช่น `EMAIL_ALREADY_EXISTS` → `email` ส่วน `VALIDATION_ERROR` ใช้ `toFieldErrors(error, ['email', 'password'])` จาก `lib/api.ts` ที่แปลงตาม `details[].field`
   - ข้อยกเว้น: field ไฟล์ ข้อความจาก API เป็นภาษาอังกฤษ และเกิดได้แม้ schema ฝั่ง web ผ่านแล้ว เพราะ browser ดูชนิดไฟล์จากนามสกุล แต่ API ตรวจจากเนื้อไฟล์ ให้ action คืนข้อความไทยของตัวเองแทน (ดู `uploadImageAction`)
 - error ที่บอกใบ้ว่าอีเมลไหนมีบัญชี เช่น `INVALID_CREDENTIALS` ให้คืนเป็น `formError` ไม่ผูกกับ field

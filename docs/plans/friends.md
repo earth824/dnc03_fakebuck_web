@@ -156,7 +156,7 @@ API ส่งคำขอ ยกเลิก ยอมรับ ปฏิเส�
 
 ทำทีละขั้น: ทำเฉพาะขั้นนั้น → ตรวจ (`pnpm format`, `pnpm lint`, `tsc`, `pnpm build`) → ผู้ใช้ทดสอบ → commit → push เมื่อสั่ง
 
-- [ ] **12. types + api functions + schema + 5 actions** ยังไม่มี UI ตรวจด้วย tsc, lint, build
+- [x] **12. types + api functions + schema + 5 actions** ยังไม่มี UI ตรวจด้วย tsc, lint, build
 - [ ] **13. ปุ่มเพื่อนบนโปรไฟล์** `shadcn add alert-dialog` (ตอบ no ถ้าถามทับไฟล์) + `FriendshipButtons` + `FriendshipActions` + วางใน `ProfileHeader`
   - ทดสอบในเบราว์เซอร์ด้วย 2 บัญชี: ครบทั้ง 4 สถานะ, เลิกเป็นเพื่อนต้องผ่าน dialog, เปิดสองแท็บแล้วยกเลิกจากอีกแท็บ → กดในแท็บเก่าได้ toast และปุ่มเปลี่ยนตามจริง, โปรไฟล์ตัวเองไม่มีปุ่ม
 - [ ] **14. หน้า `/friends` + แท็บ "เพื่อน" ใน header** layout + เมนูซ้าย + 3 หน้า + การ์ด + skeleton
