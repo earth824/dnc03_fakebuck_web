@@ -34,6 +34,15 @@ export function ProfileHeader({
               className="object-cover"
             />
           )}
+          {isOwner && (
+            <div className="absolute right-4 bottom-4">
+              <ProfileImageUploadButton
+                kind="cover"
+                label="แก้ไขรูปหน้าปก"
+                showLabel
+              />
+            </div>
+          )}
         </div>
         <div className="flex flex-col items-center gap-4 px-4 pb-6 md:flex-row md:items-end md:px-8">
           {/* relative: the camera button sits on the picture's lower right,

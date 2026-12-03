@@ -23,10 +23,15 @@ const UPLOAD_FAILED = 'อัปโหลดรูปไม่สำเร็จ
 export function ProfileImageUploadButton({
   kind,
   label,
+  showLabel = false,
 }: {
   kind: 'profile' | 'cover';
-  // For screen readers: the button shows only an icon.
+  // Always the button's accessible name; shown as text only with showLabel.
   label: string;
+  // Text beside the icon from md up, like Facebook's "Edit cover photo".
+  // Narrower screens keep the icon only, so the button stays clear of the
+  // profile picture that overlaps the cover there.
+  showLabel?: boolean;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [isPending, startTransition] = useTransition();
@@ -82,12 +87,17 @@ export function ProfileImageUploadButton({
       <Button
         type="button"
         variant="secondary"
-        size="icon-round"
+        size={showLabel ? 'lg' : 'icon-round'}
         aria-label={label}
         disabled={isPending}
         onClick={() => inputRef.current?.click()}
       >
-        {isPending ? <Spinner /> : <CameraIcon />}
+        {isPending ? (
+          <Spinner data-icon="inline-start" />
+        ) : (
+          <CameraIcon data-icon="inline-start" />
+        )}
+        {showLabel && <span className="hidden md:inline">{label}</span>}
       </Button>
       <input
         ref={inputRef}
