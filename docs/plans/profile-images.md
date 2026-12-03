@@ -44,9 +44,9 @@ z.object({
 
 ### Server Action: `src/features/profile/actions/upload-image.action.ts`
 
-- `uploadImageAction(input: FormData)` แล้ว validate ซ้ำด้วย schema เดียวกัน
+- `uploadImageAction(input: unknown)` เช็ก `input instanceof FormData` ก่อน แล้วดึง `kind` กับ `image` มา validate ซ้ำด้วย schema เดียวกัน
 - เลือก `uploadProfileImage` หรือ `uploadCoverImage` ตาม `kind`
-- คืน `{ ok: true } | { ok: false; fieldErrors: { image?: string }; formError?: string }`
+- คืน `{ ok: true } | { ok: false; fieldErrors: { kind?: string; image?: string }; formError?: string }`
 - map error:
 
 | `error.code`                             | ผลลัพธ์                                                                                                         |
