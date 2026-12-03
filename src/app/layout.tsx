@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { IBM_Plex_Sans, IBM_Plex_Sans_Thai } from 'next/font/google';
 import './globals.css';
+import { Toaster } from '@/components/ui/sonner';
 import { cn } from '@/lib/utils';
 
 const ibmPlexSans = IBM_Plex_Sans({
@@ -29,7 +30,11 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
         'font-sans',
       )}
     >
-      <body>{children}</body>
+      <body>
+        {children}
+        {/* One for the whole app: any component can call toast(). */}
+        <Toaster />
+      </body>
     </html>
   );
 }

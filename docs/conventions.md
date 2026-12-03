@@ -241,6 +241,7 @@ type XxxActionResult =
 - class ที่มีเงื่อนไขใช้ `cn()`
 - icon ใน Button ใส่ `data-icon="inline-start"` หรือ `"inline-end"` และไม่ต้องใส่ class ขนาด
 - ข้อความแจ้งเตือนใช้ `Alert` ห้ามสร้าง `div` จัดสไตล์เอง
+- error ของ action ที่ไม่ได้มาจากฟอร์ม และไม่มีที่ให้วาง `Alert` (เช่น ปุ่มที่วางทับรูป) ใช้ toast: `toast.error(message)` จาก `sonner` ส่วน `<Toaster />` (`components/ui/sonner.tsx`) วางไว้ใน root layout ที่เดียวแล้ว ห้ามวางซ้ำ ฟอร์มยังใช้ `FieldError` กับ `FormError` เหมือนเดิม
 - Button ไม่มี prop `isLoading` ให้ประกอบเองจาก `Spinner` + `disabled`
 
 ## ภาษาและ comment
