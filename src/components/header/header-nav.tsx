@@ -20,17 +20,19 @@ interface NavItem {
 // video, Marketplace, groups and gaming).
 const NAV_ITEMS: NavItem[] = [{ href: '/', label: 'หน้าหลัก', icon: HouseIcon }];
 
-function isActive(pathname: string, href: string): boolean {
+function isActive(pathname: string | null, href: string): boolean {
+  if (pathname === null) {
+    return false;
+  }
+
   return href === '/'
     ? pathname === '/'
     : pathname === href || pathname.startsWith(`${href}/`);
 }
 
 // The tabs in the middle of the header: the current one is blue with a bar
-// along the bottom edge.
-export function HeaderNav() {
-  const pathname = usePathname();
-
+// along the bottom edge. Without a pathname no tab is active.
+function NavTabs({ pathname }: { pathname: string | null }) {
   return (
     <nav aria-label="เมนูหลัก" className="hidden h-full md:flex">
       {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
@@ -67,4 +69,15 @@ export function HeaderNav() {
       })}
     </nav>
   );
+}
+
+// Must sit behind Suspense: on a page with a param known only per request
+// (e.g. /profile/[userId]) usePathname can't resolve while prerendering.
+export function HeaderNav() {
+  return <NavTabs pathname={usePathname()} />;
+}
+
+// The same tabs with none active, until the pathname is known.
+export function HeaderNavFallback() {
+  return <NavTabs pathname={null} />;
 }

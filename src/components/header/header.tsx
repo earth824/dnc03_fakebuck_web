@@ -4,7 +4,7 @@ import { Logo } from '@/components/logo';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { getCurrentUser } from '@/features/auth/current-user';
 import { AccountMenu, AccountMenuFallback } from './account-menu';
-import { HeaderNav } from './header-nav';
+import { HeaderNav, HeaderNavFallback } from './header-nav';
 
 // Reads the session, so it sits behind Suspense: the rest of the header stays
 // in the static shell and shows at once.
@@ -16,6 +16,7 @@ async function CurrentAccountMenu() {
   return (
     <AccountMenu
       user={{
+        id: user.id,
         displayName: user.displayName,
         profileImageUrl: user.profileImageUrl,
       }}
@@ -35,7 +36,9 @@ export function Header() {
             <Logo className="text-3xl" />
           </Link>
         </div>
-        <HeaderNav />
+        <Suspense fallback={<HeaderNavFallback />}>
+          <HeaderNav />
+        </Suspense>
         <div className="flex items-center justify-end">
           <Suspense fallback={<AccountMenuFallback />}>
             <CurrentAccountMenu />

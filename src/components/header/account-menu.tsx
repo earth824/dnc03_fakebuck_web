@@ -23,7 +23,10 @@ import type { User } from '@/features/auth/types';
 import { profileName } from '@/features/profile/format';
 
 // Only what the menu shows: this goes to the browser, so no email.
-export type AccountMenuUser = Pick<User, 'displayName' | 'profileImageUrl'>;
+export type AccountMenuUser = Pick<
+  User,
+  'id' | 'displayName' | 'profileImageUrl'
+>;
 
 // The gray circle each menu item's icon sits in.
 function ItemIcon({ icon: Icon }: { icon: LucideIcon }) {
@@ -93,7 +96,7 @@ export function AccountMenu({ user }: { user: AccountMenuUser }) {
         <div className="mb-2 rounded-lg p-1 shadow-md">
           <DropdownMenuGroup>
             <DropdownMenuItem size="lg" asChild>
-              <Link href="/profile">
+              <Link href={`/profile/${user.id}`}>
                 <UserAvatar user={user} />
                 {profileName(user)}
               </Link>

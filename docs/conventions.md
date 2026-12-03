@@ -21,6 +21,7 @@ Next.js เวอร์ชันนี้มี breaking changes จากที
 pnpm format        # prettier: singleQuote, trailingComma "all"
 pnpm lint
 pnpm exec tsc --noEmit
+pnpm build         # จับ error ตอน prerender (เช่นอ่าน URL หรือ cookie นอก Suspense) ที่ tsc กับ lint จับไม่ได้
 ```
 
 ## โครงสร้างโฟลเดอร์
@@ -34,7 +35,8 @@ src/
 │   │   └── register/page.tsx
 │   ├── (main)/               # หน้าของคนที่ login แล้ว ใช้ header ร่วมกัน
 │   │   ├── layout.tsx
-│   │   └── page.tsx          # หน้า home
+│   │   ├── page.tsx          # หน้า home
+│   │   └── profile/[userId]/ # หน้าโปรไฟล์ของใครก็ได้ + not-found.tsx
 │   ├── api/                  # Route Handler ทุกตัวอยู่ใต้ /api
 │   │   └── session/expired/route.ts
 │   ├── layout.tsx
@@ -98,6 +100,7 @@ Client Component  →  Server Action  →  features/<f>/api  →  lib/api (axios
 - ฟังก์ชันในชั้น api ต้องแกะซอง `{ data }` ของ API ก่อนคืนค่า
 - ไม่ต้องส่ง token เอง request interceptor ใน `lib/api.ts` อ่าน cookie ด้วย `getAccessToken()` แล้วแนบ `Authorization: Bearer …` ให้ทุก request ถ้ายังไม่ login ก็ส่งไปโดยไม่มี header
   - เพราะต้องอ่าน cookie ของ request จึงเรียก api ได้เฉพาะระหว่างจัดการ request (Server Component, Server Action, Route Handler) ห้ามเรียกใน `'use cache'`
+- ค่าจาก URL ที่ใส่ใน path ของ API ต้องผ่าน `encodeURIComponent` เช่น `/users/${encodeURIComponent(userId)}` ไม่อย่างนั้นค่าอย่าง `../auth/me` จะพาไปเรียก endpoint อื่น
 - ส่ง body โดยเลือก field เอง ห้ามส่ง object จากฟอร์มไปทั้งก้อน เช่น อย่าให้ `confirmPassword` หลุดไป
 - web ประกาศ type ของตัวเองใน `features/<f>/types.ts` ห้าม import type จาก repo `api` วันที่ส่งมาทาง JSON ใช้ type `string`
 
@@ -114,6 +117,16 @@ Client Component  →  Server Action  →  features/<f>/api  →  lib/api (axios
 | `NETWORK_ERROR`       | `0`      | API ไม่ตอบ (ปิดอยู่, timeout)               |
 | `UNEXPECTED_RESPONSE` | ตามที่ได้รับ | มีคำตอบแต่ไม่ใช่รูปแบบ `{ error: { code } }` |
 | `UNKNOWN_ERROR`       | `0`      | error ที่ไม่ได้มาจาก axios                  |
+
+### Server Component
+
+- โหลดข้อมูลใน component ของ feature (เช่น `ProfileView`) ไม่ใช่ใน `page.tsx` แล้วจัดการ error ใน `catch` ตามลำดับ
+  1. `redirectIfUnauthenticated(error)`
+  2. code ที่แปลว่าไม่มีของ เรียก `notFound()` เช่น `USER_NOT_FOUND` และ `VALIDATION_ERROR` ของ id ใน URL ซึ่งสำหรับผู้ใช้ก็คือลิงก์ใช้ไม่ได้เหมือนกัน
+  3. ที่เหลือ `throw error`
+- `not-found.tsx` วางไว้ใน segment ของหน้านั้น ข้อความเฉพาะเรื่อง เช่น "ไม่พบผู้ใช้"
+- Client Component ใน layout ที่อ่าน URL (`usePathname`, `useParams`, `useSearchParams`) ต้องอยู่ใน `<Suspense>` เพราะในหน้าที่มี param รู้ตอน request (เช่น `/profile/[userId]`) Next หา URL ตอน prerender ไม่ได้ fallback ให้หน้าตาเหมือนเดิมแต่ไม่ขึ้นกับ URL เช่น `HeaderNavFallback` ที่ไม่มีแท็บ active
+- `params` ของ dynamic route เป็นข้อมูลตอน request ต้องอ่านใน `<Suspense>` ส่ง `params.then(...)` เป็น children ของ Suspense ใน `page.tsx` แล้วให้ fallback เป็น skeleton ที่ layout เหมือนของจริง (`Skeleton` ของ shadcn)
 
 ### Server Action
 
