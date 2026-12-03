@@ -49,13 +49,13 @@ z.object({
 - คืน `{ ok: true } | { ok: false; fieldErrors: { image?: string }; formError?: string }`
 - map error:
 
-| `error.code`          | ผลลัพธ์                                    |
-| --------------------- | ---------------------------------------- |
-| `VALIDATION_ERROR`    | `toFieldErrors(error, ['image'])`        |
-| `PAYLOAD_TOO_LARGE`   | `image`: ไฟล์ใหญ่เกิน 5 MB                  |
-| `IMAGE_UPLOAD_FAILED` | `formError`: อัปโหลดรูปไม่สำเร็จ กรุณาลองใหม่  |
-| `UNAUTHENTICATED`     | `formError`: เซสชันหมดอายุ กรุณาเข้าสู่ระบบใหม่ |
-| อื่นๆ                   | `formError` ทั่วไป                         |
+| `error.code`                             | ผลลัพธ์                                                                                                         |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `VALIDATION_ERROR` ที่มี detail ของ `image` | `image`: รองรับเฉพาะไฟล์ JPEG, PNG หรือ WebP (ไม่ใช้ `toFieldErrors` เพราะข้อความของ API เป็นภาษาอังกฤษ)              |
+| `PAYLOAD_TOO_LARGE`                      | `image`: ไฟล์ใหญ่เกิน 5 MB                                                                                       |
+| `IMAGE_UPLOAD_FAILED`                    | `formError`: อัปโหลดรูปไม่สำเร็จ กรุณาลองใหม่                                                                       |
+| `UNAUTHENTICATED`                        | เรียก `clearAccessToken()` แล้วคืน `formError`: เซสชันหมดอายุ กรุณาเข้าสู่ระบบใหม่ (Next render หน้าใหม่แล้วพาไป `/login`) |
+| อื่นๆ                                      | `formError`: อัปโหลดรูปไม่สำเร็จ กรุณาลองใหม่อีกครั้ง                                                                  |
 
 - log แค่ `status` และ `code` ไม่ log ไฟล์หรือ error object
 - ไม่เรียก `redirect()` ใน action
